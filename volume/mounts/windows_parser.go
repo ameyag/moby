@@ -1,14 +1,13 @@
 package mounts // import "github.com/docker/docker/volume/mounts"
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"os"
 	"regexp"
 	"runtime"
 	"strings"
-
-	"github.com/pkg/errors"
 
 	"github.com/containerd/containerd/log"
 
