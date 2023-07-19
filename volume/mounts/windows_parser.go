@@ -10,6 +10,7 @@ import (
 
 	"github.com/docker/docker/api/types/mount"
 	"github.com/docker/docker/pkg/stringid"
+	"github.com/docker/docker/pkg/system"
 )
 
 // NewWindowsParser creates a parser with Windows semantics.
@@ -191,7 +192,6 @@ func (p *windowsParser) ValidateVolumeName(name string) error {
 	}
 	return nil
 }
-
 func (p *windowsParser) ValidateMountConfig(mnt *mount.Mount) error {
 	return p.validateMountConfigReg(mnt, windowsValidators)
 }
@@ -247,7 +247,9 @@ func (p *windowsParser) validateMountConfigReg(mnt *mount.Mount, additionalValid
 			return &errMountConfig{mnt, err}
 		}
 		if !exists {
-			return &errMountConfig{mnt, errBindSourceDoesNotExist(mnt.Source)}
+			if err := system.MkdirAllWithACL(mnt.Source, 0, system.SddlAdministratorsLocalSystem); err != nil {
+				return fmt.Errorf("failed to mkdir bind source path: %s", mnt.Source)
+			}
 		}
 		if !isdir {
 			return &errMountConfig{mnt, fmt.Errorf("source path must be a directory")}
