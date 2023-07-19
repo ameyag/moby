@@ -8,6 +8,10 @@ import (
 	"runtime"
 	"strings"
 
+	"github.com/pkg/errors"
+
+	"github.com/containerd/containerd/log"
+
 	"github.com/docker/docker/api/types/mount"
 	"github.com/docker/docker/pkg/stringid"
 	"github.com/docker/docker/pkg/system"
@@ -214,6 +218,8 @@ func (defaultFileInfoProvider) fileInfo(path string) (exist, isDir bool, err err
 }
 
 func (p *windowsParser) validateMountConfigReg(mnt *mount.Mount, additionalValidators ...mountValidator) error {
+	ctx := context.TODO()
+	log.G(ctx).Info("inside:validateMountConfigReg")
 	if len(mnt.Target) == 0 {
 		return &errMountConfig{mnt, errMissingField("Target")}
 	}
@@ -247,6 +253,7 @@ func (p *windowsParser) validateMountConfigReg(mnt *mount.Mount, additionalValid
 			return &errMountConfig{mnt, err}
 		}
 		if !exists {
+			log.G(ctx).Info("Creating src directory")
 			if err := system.MkdirAllWithACL(mnt.Source, 0, system.SddlAdministratorsLocalSystem); err != nil {
 				return fmt.Errorf("failed to mkdir bind source path: %s", mnt.Source)
 			}
