@@ -196,6 +196,8 @@ func (p *windowsParser) ValidateVolumeName(name string) error {
 	return nil
 }
 func (p *windowsParser) ValidateMountConfig(mnt *mount.Mount) error {
+	ctx := context.TODO()
+	log.G(ctx).Info("inside:ValidateMountConfig")
 	return p.validateMountConfigReg(mnt, windowsValidators)
 }
 
@@ -218,7 +220,7 @@ func (defaultFileInfoProvider) fileInfo(path string) (exist, isDir bool, err err
 
 func (p *windowsParser) validateMountConfigReg(mnt *mount.Mount, additionalValidators ...mountValidator) error {
 	ctx := context.TODO()
-	log.G(context.TODO()).Info("inside:validateMountConfigReg")
+	log.G(ctx).Info("inside:validateMountConfigReg")
 	if len(mnt.Target) == 0 {
 		return &errMountConfig{mnt, errMissingField("Target")}
 	}
@@ -316,7 +318,7 @@ func (p *windowsParser) parseMount(arr []string, raw, volumeDriver string, conve
 	var mode string
 	ctx := context.TODO()
 	log.G(ctx).Info("inside:parseMount")
-	log.G(ctx).Infof("arr:%s", strings.Join(arr," "))
+	log.G(ctx).Infof("arr:%s", strings.Join(arr,"--del--"))
 	switch len(arr) {
 	case 1:
 		// Just a destination path in the container
@@ -374,10 +376,14 @@ func (p *windowsParser) parseMount(arr []string, raw, volumeDriver string, conve
 }
 
 func (p *windowsParser) ParseMountSpec(cfg mount.Mount) (*MountPoint, error) {
+	ctx := context.TODO()
+	log.G(ctx).Info("inside:ParseMountSpec")
 	return p.parseMountSpec(cfg, true, windowsValidators)
 }
 
 func (p *windowsParser) parseMountSpec(cfg mount.Mount, convertTargetToBackslash bool, additionalValidators ...mountValidator) (*MountPoint, error) {
+	ctx := context.TODO()
+	log.G(ctx).Info("inside:parseMountSpec")
 	if err := p.validateMountConfigReg(&cfg, additionalValidators...); err != nil {
 		return nil, err
 	}
