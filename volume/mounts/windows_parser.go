@@ -306,6 +306,9 @@ func (p *windowsParser) validateMountConfigReg(mnt *mount.Mount, additionalValid
 }
 
 func (p *windowsParser) ParseMountRaw(raw, volumeDriver string) (*MountPoint, error) {
+	ctx := context.TODO()
+	log.G(ctx).Info("inside:parseMount")
+	log.G(ctx).Infof("volumeDriver:%s",volumeDriver)
 	arr, err := p.splitRawSpec(raw, windowsSplitRawSpecRegexp)
 	if err != nil {
 		return nil, err
