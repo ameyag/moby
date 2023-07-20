@@ -218,7 +218,7 @@ func (defaultFileInfoProvider) fileInfo(path string) (exist, isDir bool, err err
 
 func (p *windowsParser) validateMountConfigReg(mnt *mount.Mount, additionalValidators ...mountValidator) error {
 	ctx := context.TODO()
-	log.G(ctx).Info("inside:validateMountConfigReg")
+	log.G(context.TODO()).Info("inside:validateMountConfigReg")
 	if len(mnt.Target) == 0 {
 		return &errMountConfig{mnt, errMissingField("Target")}
 	}
@@ -256,7 +256,7 @@ func (p *windowsParser) validateMountConfigReg(mnt *mount.Mount, additionalValid
 			if err := system.MkdirAllWithACL(mnt.Source, 0, system.SddlAdministratorsLocalSystem); err != nil {
 				return fmt.Errorf("failed to mkdir bind source path: %s", mnt.Source)
 			}
-			// since we have created directory successfully, setting isdir to true.
+			// since we have created the directory successfully, setting isdir to true.
 			isdir = true
 		}
 		if !isdir {
@@ -314,6 +314,9 @@ func (p *windowsParser) ParseMountRaw(raw, volumeDriver string) (*MountPoint, er
 func (p *windowsParser) parseMount(arr []string, raw, volumeDriver string, convertTargetToBackslash bool, additionalValidators ...mountValidator) (*MountPoint, error) {
 	var spec mount.Mount
 	var mode string
+	ctx := context.TODO()
+	log.G(ctx).Info("inside:parseMount")
+	log.G(ctx).Infof("arr:%s", strings.Join(arr," "))
 	switch len(arr) {
 	case 1:
 		// Just a destination path in the container
