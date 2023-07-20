@@ -256,6 +256,8 @@ func (p *windowsParser) validateMountConfigReg(mnt *mount.Mount, additionalValid
 			if err := system.MkdirAllWithACL(mnt.Source, 0, system.SddlAdministratorsLocalSystem); err != nil {
 				return fmt.Errorf("failed to mkdir bind source path: %s", mnt.Source)
 			}
+			// since we have created directory successfully, setting isdir to true.
+			isdir = true
 		}
 		if !isdir {
 			return &errMountConfig{mnt, fmt.Errorf("source path must be a directory")}
