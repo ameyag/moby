@@ -221,6 +221,7 @@ func (defaultFileInfoProvider) fileInfo(path string) (exist, isDir bool, err err
 func (p *windowsParser) validateMountConfigReg(mnt *mount.Mount, isLongHandBind bool, additionalValidators ...mountValidator) error {
 	ctx := context.TODO()
 	log.G(ctx).Info("inside:validateMountConfigReg")
+	log.G(ctx).Infof("isLongHandBind:%s", isLongHandBind)
 	if len(mnt.Target) == 0 {
 		return &errMountConfig{mnt, errMissingField("Target")}
 	}
@@ -254,6 +255,9 @@ func (p *windowsParser) validateMountConfigReg(mnt *mount.Mount, isLongHandBind 
 			return &errMountConfig{mnt, err}
 		}
 		if !exists {
+			if isLongHandBind {
+				return &errMountConfig{mnt, errBindSourceDoesNotExist(mnt.Source)}
+			}
 			log.G(ctx).Info("Creating src directory")
 			if err := system.MkdirAllWithACL(mnt.Source, 0, system.SddlAdministratorsLocalSystem); err != nil {
 				return fmt.Errorf("failed to mkdir bind source path: %s", mnt.Source)
