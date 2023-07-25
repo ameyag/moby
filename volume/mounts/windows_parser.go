@@ -198,7 +198,7 @@ func (p *windowsParser) ValidateVolumeName(name string) error {
 func (p *windowsParser) ValidateMountConfig(mnt *mount.Mount) error {
 	ctx := context.TODO()
 	log.G(ctx).Info("inside:ValidateMountConfig")
-	return p.validateMountConfigReg(mnt, windowsValidators)
+	return p.validateMountConfigReg(mnt, true, windowsValidators)
 }
 
 type fileInfoProvider interface {
@@ -218,7 +218,7 @@ func (defaultFileInfoProvider) fileInfo(path string) (exist, isDir bool, err err
 	return true, fi.IsDir(), nil
 }
 
-func (p *windowsParser) validateMountConfigReg(mnt *mount.Mount, additionalValidators ...mountValidator) error {
+func (p *windowsParser) validateMountConfigReg(mnt *mount.Mount, isLongHandBind bool, additionalValidators ...mountValidator) error {
 	ctx := context.TODO()
 	log.G(ctx).Info("inside:validateMountConfigReg")
 	if len(mnt.Target) == 0 {
@@ -387,7 +387,7 @@ func (p *windowsParser) ParseMountSpec(cfg mount.Mount) (*MountPoint, error) {
 func (p *windowsParser) parseMountSpec(cfg mount.Mount, convertTargetToBackslash bool, additionalValidators ...mountValidator) (*MountPoint, error) {
 	ctx := context.TODO()
 	log.G(ctx).Info("inside:parseMountSpec")
-	if err := p.validateMountConfigReg(&cfg, additionalValidators...); err != nil {
+	if err := p.validateMountConfigReg(&cfg, false, additionalValidators...); err != nil {
 		return nil, err
 	}
 	mp := &MountPoint{
