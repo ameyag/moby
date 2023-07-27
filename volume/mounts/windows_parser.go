@@ -10,7 +10,6 @@ import (
 
 	"github.com/docker/docker/api/types/mount"
 	"github.com/docker/docker/pkg/stringid"
-	"github.com/docker/docker/pkg/system"
 )
 
 // NewWindowsParser creates a parser with Windows semantics.
@@ -341,15 +340,6 @@ func (p *windowsParser) parseMount(arr []string, raw, volumeDriver string, conve
 
 	spec.Type = windowsDetectMountType(spec.Source)
 	spec.ReadOnly = !p.ReadWrite(mode)
-
-	// We need to create source directory if it didn't exist for short hand bind mounts.
-	if spec.Type == mount.TypeBind {
-		if _, err := os.Stat(spec.Source); os.IsNotExist(err) {
-			if err := system.MkdirAllWithACL(spec.Source, 0, system.SddlAdministratorsLocalSystem); err != nil {
-				return nil, fmt.Errorf("failed to mkdir bind source path: %s", spec.Source)
-			}
-		}
-	}
 
 	// cannot assume that if a volume driver is passed in that we should set it
 	if volumeDriver != "" && spec.Type == mount.TypeVolume {
