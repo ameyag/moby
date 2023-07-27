@@ -1,12 +1,15 @@
 package mounts // import "github.com/docker/docker/volume/mounts"
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"os"
 	"regexp"
 	"runtime"
 	"strings"
+
+	"github.com/containerd/containerd/log"
 
 	"github.com/docker/docker/api/types/mount"
 	"github.com/docker/docker/pkg/stringid"
@@ -214,6 +217,7 @@ func (defaultFileInfoProvider) fileInfo(path string) (exist, isDir bool, err err
 }
 
 func (p *windowsParser) validateMountConfigReg(mnt *mount.Mount, additionalValidators ...mountValidator) error {
+	ctx := context.TODO()
 	if len(mnt.Target) == 0 {
 		return &errMountConfig{mnt, errMissingField("Target")}
 	}
@@ -225,6 +229,7 @@ func (p *windowsParser) validateMountConfigReg(mnt *mount.Mount, additionalValid
 
 	switch mnt.Type {
 	case mount.TypeBind:
+		log.G(ctx).Info("inside:validateMountConfigReg TypeBind")
 		if len(mnt.Source) == 0 {
 			return &errMountConfig{mnt, errMissingField("Source")}
 		}

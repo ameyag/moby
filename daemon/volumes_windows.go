@@ -1,7 +1,10 @@
 package daemon // import "github.com/docker/docker/daemon"
 
 import (
+	"context"
 	"sort"
+
+	"github.com/containerd/containerd/log"
 
 	"github.com/docker/docker/api/types/mount"
 	"github.com/docker/docker/container"
@@ -20,6 +23,8 @@ import (
 
 func (daemon *Daemon) setupMounts(c *container.Container) ([]container.Mount, error) {
 	var mnts []container.Mount
+	ctx := context.TODO()
+	log.G(ctx).Info("inside:setupMounts (volumes_windows.go)")
 	for _, mount := range c.MountPoints { // type is volumemounts.MountPoint
 		if err := daemon.lazyInitializeVolume(c.ID, mount); err != nil {
 			return nil, err

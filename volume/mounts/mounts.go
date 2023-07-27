@@ -101,10 +101,13 @@ func (m *MountPoint) Cleanup() error {
 // The, optional, checkFun parameter allows doing additional checking
 // before creating the source directory on the host.
 func (m *MountPoint) Setup(mountLabel string, rootIDs idtools.Identity, checkFun func(m *MountPoint) error) (path string, err error) {
+	ctx := context.TODO()
+	log.G(ctx).Info("inside:Setup")
+	logrus.Info("inside:Setup")
 	if m.SkipMountpointCreation {
 		return m.Source, nil
 	}
-
+	log.G(ctx).Info("inside:Setup SkipMountpointCreation is false")
 	defer func() {
 		if err != nil || !label.RelabelNeeded(m.Mode) {
 			return
@@ -147,6 +150,8 @@ func (m *MountPoint) Setup(mountLabel string, rootIDs idtools.Identity, checkFun
 	}
 
 	if m.Type == mounttypes.TypeBind {
+		log.G(ctx).Info("inside:Setup TypeBind detected")
+		logrus.Info("inside:Setup TypeBind detected")
 		// Before creating the source directory on the host, invoke checkFun if it's not nil. One of
 		// the use case is to forbid creating the daemon socket as a directory if the daemon is in
 		// the process of shutting down.
@@ -159,6 +164,8 @@ func (m *MountPoint) Setup(mountLabel string, rootIDs idtools.Identity, checkFun
 		var srcPathError error
 		if runtime.GOOS == "windows" {
 			// idtools is just a wrapper for Windows
+			log.G(ctx).Info("inside:Setup: Windows detected")
+			logrus.Info("inside:Setup Windows detected")
 			srcPathError = system.MkdirAllWithACL(m.Source, 0, system.SddlAdministratorsLocalSystem)
 		} else {
 			// idtools.MkdirAllAndChownNew() produces an error if m.Source exists and is a file (not a directory)
@@ -166,6 +173,8 @@ func (m *MountPoint) Setup(mountLabel string, rootIDs idtools.Identity, checkFun
 			srcPathError = idtools.MkdirAllAndChownNew(m.Source, 0o755, rootIDs)
 		}
 
+		logrus.Info("inside:Setup check srcPathError")
+		log.G(ctx).Info("inside:Setup: check srcPathError")
 		if srcPathError != nil {
 			if perr, ok := srcPathError.(*os.PathError); ok {
 				if perr.Err != syscall.ENOTDIR {

@@ -215,6 +215,8 @@ func (daemon *Daemon) setSecurityOptions(cfg *config.Config, container *containe
 }
 
 func (daemon *Daemon) setHostConfig(container *container.Container, hostConfig *containertypes.HostConfig) error {
+	ctx := context.TODO()
+	log.G(ctx).Info("inside:setHostConfig (container.go)")
 	// Do not lock while creating volumes since this could be calling out to external plugins
 	// Don't want to block other actions, like `docker ps` because we're waiting on an external plugin
 	if err := daemon.registerMountPoints(container, hostConfig); err != nil {

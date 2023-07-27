@@ -125,6 +125,7 @@ func (daemon *Daemon) registerMountPoints(container *container.Container, hostCo
 
 	// 3. Read bind mounts
 	for _, b := range hostConfig.Binds {
+		log.G(ctx).Info("inside:registerMountPoints hostConfig.Binds (volumes.go)")
 		bind, err := parser.ParseMountRaw(b, hostConfig.VolumeDriver)
 		if err != nil {
 			return err
@@ -164,6 +165,7 @@ func (daemon *Daemon) registerMountPoints(container *container.Container, hostCo
 	}
 
 	for _, cfg := range hostConfig.Mounts {
+		log.G(ctx).Info("inside:registerMountPoints hostConfig.Mounts (volumes.go)")
 		mp, err := parser.ParseMountSpec(cfg)
 		if err != nil {
 			return errdefs.InvalidParameter(err)
